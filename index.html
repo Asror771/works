@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovrinli Loyiha - Mini App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col justify-between p-4">
+
+    <!-- Asosiy qism -->
+    <div class="max-w-md mx-auto w-full space-y-6">
+        
+        <!-- Header / Profil -->
+        <div class="bg-slate-800 p-4 rounded-2xl shadow-lg flex items-center space-x-4 border border-slate-700">
+            <div id="user-avatar" class="w-14 h-14 bg-indigo-500 rounded-full flex items-center justify-center text-xl font-bold">👤</div>
+            <div>
+                <h2 id="username" class="text-lg font-semibold">Foydalanuvchi</h2>
+                <p class="text-xs text-slate-400">ID: <span id="user-id">---</span></p>
+            </div>
+        </div>
+
+        <!-- Statistika kartochkalari -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 text-center">
+                <p class="text-xs text-slate-400">Taklif qilinganlar</p>
+                <p id="invited-count" class="text-2xl font-bold text-indigo-400 mt-1">0</p>
+            </div>
+            <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 text-center">
+                <p class="text-xs text-slate-400">Status</p>
+                <p id="prize-status" class="text-sm font-semibold text-amber-400 mt-2">Kutilmoqda ⏳</p>
+            </div>
+        </div>
+
+        <!-- Kanallarga obuna bo'lish bloki -->
+        <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 space-y-3">
+            <h3 class="text-sm font-medium text-slate-300">1-qadam: Homiy kanallarga obuna bo'ling</h3>
+            <div id="channels-list" class="space-y-2">
+                <!-- Kanal tugmasi namuna -->
+                <a href="https://t.me/example_channel" target="_blank" class="block w-full bg-slate-700 hover:bg-slate-600 p-3 rounded-xl text-center text-sm font-medium transition">
+                    📢 1-Kanalga qo'shilish
+                </a>
+            </div>
+        </div>
+
+        <!-- Referral havola bloki -->
+        <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 space-y-3">
+            <h3 class="text-sm font-medium text-slate-300">2-qadam: Do'stlaringizni taklif qiling</h3>
+            <div class="flex gap-2">
+                <input type="text" id="ref-link" readonly class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 text-xs text-slate-400 focus:outline-none" value="https://t.me/bot?start=ref_123">
+                <button onclick="copyRefLink()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 rounded-xl text-xs font-semibold transition">Nusxa olish</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Pastki tugma -->
+    <div class="max-w-md mx-auto w-full pt-4">
+        <button onclick="checkSubscription()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3.5 rounded-2xl font-bold shadow-lg transition">
+            Tekshirish va Tasdiqlash ✅
+        </button>
+    </div>
+
+    <!-- Skript qismi -->
+    <script>
+        // Telegram WebApp ishga tushishi
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Foydalanuvchi ma'lumotlarini olish (agar Telegram ichidan ochilsa)
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const user = tg.initDataUnsafe.user;
+            document.getElementById('username').innerText = user.first_name || "Foydalanuvchi";
+            document.getElementById('user-id').innerText = user.id;
+            document.getElementById('ref-link').value = `https://t.me/sizning_botingiz?start=ref_${user.id}`;
+        }
+
+        function copyRefLink() {
+            const refInput = document.getElementById('ref-link');
+            refInput.select();
+            navigator.clipboard.writeText(refInput.value);
+            tg.showAlert("Havola nusxalandi! Do'stlaringizga yuboring.");
+        }
+
+        function checkSubscription() {
+            // Bu yerda backendga so'rov yuborilib, kanalga odam qo'shgani tekshiriladi
+            tg.showAlert("Obuna va takliflar tekshirilmoqda...");
+        }
+    </script>
+</body>
+</html>
